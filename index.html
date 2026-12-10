@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS Trading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --blue:#0b3d91; --blue2:#1558d6; --bg:#eef3fb; --card:#ffffff; --text:#0d1b33; --muted:#566684;
+  --line:#d7e1f3; --up:#0a7a3d; --down:#c62828; --buy:#1558d6; --sell:#5b3fb5;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --blue:#0a2a66; --blue2:#4d8dff; --bg:#07122a; --card:#0f1f42; --text:#e9f0ff; --muted:#9db0d6;
+    --line:#1d3266; --up:#46d18a; --down:#ff7a7a; --buy:#6ea5ff; --sell:#b9a2ff; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 16px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header p{margin:3px 0 0;font-size:13px;opacity:.85}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 28px)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 4px 8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.bot-name{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.equity{font-size:32px;font-weight:700;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.pnl{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted);margin-top:6px}
+.wl{margin-top:8px;font-size:14px}
+.wl b{font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.grow{flex:1;min-width:0}
+.sym{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12.5px;color:var(--muted)}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{display:inline-block;min-width:46px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.05em;border-radius:6px;padding:3px 0;color:#fff}
+.tag.buy{background:var(--buy)} .tag.sell{background:var(--sell)}
+@media (prefers-color-scheme: dark){ .tag{color:#07122a} }
+.chartwrap svg{width:100%;height:120px;display:block}
+.legend{font-size:12px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+.err{color:var(--down)}
+</style>
+</head>
+<body>
+<header>
+  <h1>JARVIS Trading</h1>
+  <p>Paper money, not real.</p>
+</header>
+<main id="app"><div class="card">Loading…</div></main>
+<script>
+(function(){
+  var app = document.getElementById('app');
+  var MINUS = '\u2212';
+  function usd(n){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function sgn(n){ var s=usd(Math.abs(n)); return n>0?'+'+s:(n<0?MINUS+s:s); }
+  function pct(n){ var s=Math.abs(n).toFixed(1)+'%'; return n>0?'+'+s:(n<0?MINUS+s:s); }
+  function cls(n){ return n>0?'up':(n<0?'down':''); }
+  function el(tag, props, kids){
+    var e=document.createElement(tag);
+    if(props){ for(var k in props){ if(k==='class') e.className=props[k]; else e.setAttribute(k,props[k]); } }
+    (kids||[]).forEach(function(c){ if(c==null) return; e.appendChild(typeof c==='string'?document.createTextNode(c):c); });
+    return e;
+  }
+  function t(tag, cls_, text){ var e=el(tag, cls_?{'class':cls_}:null); e.textContent=text; return e; }
+
+  function botCard(d){
+    var real = d.id==='real';
+    var c = el('div',{'class':'card'});
+    c.appendChild(t('div','bot-name', real ? 'FOMO CANDIDATE REAL (realistic)' : 'FOMO CANDIDATE'));
+    var top = el('div',{'class':'row'});
+    top.appendChild(t('div','equity', usd(d.equity)));
+    var p = el('div',null);
+    p.appendChild(t('div','pnl '+cls(d.pnl), sgn(d.pnl)+' ('+pct(d.pnl_pct)+')'));
+    p.appendChild(t('div','sub', 'vs '+usd(d.start).replace('.00','')+' start'));
+    top.appendChild(p);
+    c.appendChild(top);
+    var wl = el('div',{'class':'wl'});
+    wl.appendChild(document.createTextNode('Results: '));
+    wl.appendChild(t('b','up', (d.wins||0)+' wins'));
+    wl.appendChild(document.createTextNode(' \u00b7 '));
+    wl.appendChild(t('b','down', (d.losses||0)+' losses'));
+    wl.appendChild(document.createTextNode(' \u00b7 '+(d.open||[]).length+' open'));
+    c.appendChild(wl);
+    if(real){
+      c.appendChild(t('div','small','Realistic value (sell-now, dead pools at $0): '+usd(d.conservative_equity)));
+    } else {
+      c.appendChild(t('div','small','If dead pools count $0: '+usd(d.conservative_equity)+' ('+sgn(d.conservative_pnl)+')'));
+    }
+    return c;
+  }
+
+  function openCard(d){
+    var c = el('div',{'class':'card'});
+    c.appendChild(t('div','bot-name', d.id==='real'?'REAL':'CANDIDATE'));
+    var ul = el('ul',{'class':'list'});
+    (d.open||[]).forEach(function(o){
+      var li = el('li');
+      var g = el('div',{'class':'grow'});
+      g.appendChild(t('div','sym', o.symbol));
+      g.appendChild(t('div','sub', 'In '+usd(o.in_usd)+' \u00b7 '+o.status));
+      li.appendChild(g);
+      var v = el('div',{'class':'val'});
+      v.appendChild(t('div','', usd(o.value_usd)));
+      v.appendChild(t('div','sub '+cls(o.change_pct), pct(o.change_pct)));
+      li.appendChild(v);
+      ul.appendChild(li);
+    });
+    if(!(d.open||[]).length) return null;
+    c.appendChild(ul);
+    return c;
+  }
+
+  function chart(series){
+    var pts = (series||[]);
+    var W=320,H=120,PL=4,PR=4,PT=8,PB=8;
+    var vals=[]; pts.forEach(function(p){ if(typeof p.candidate==='number') vals.push(p.candidate); if(typeof p.real==='number') vals.push(p.real); });
+    if(pts.length<2 || !vals.length) return null;
+    vals.push(500);
+    var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals); if(hi-lo<1){hi+=1;lo-=1;}
+    var X=function(i){ return PL+(W-PL-PR)*i/(pts.length-1); };
+    var Y=function(v){ return PT+(H-PT-PB)*(1-(v-lo)/(hi-lo)); };
+    var NS='http://www.w3.org/2000/svg';
+    var svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('preserveAspectRatio','none');
+    function path(key,color,w,dash){
+      var d='',pen=false;
+      pts.forEach(function(p,i){ var v=p[key]; if(typeof v!=='number'){pen=false;return;} d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' '; pen=true; });
+      if(!d) return;
+      var e=document.createElementNS(NS,'path'); e.setAttribute('d',d); e.setAttribute('fill','none'); e.setAttribute('stroke',color);
+      e.setAttribute('stroke-width',w); e.setAttribute('stroke-linejoin','round'); e.setAttribute('vector-effect','non-scaling-stroke');
+      if(dash) e.setAttribute('stroke-dasharray',dash); svg.appendChild(e);
+    }
+    var cs=getComputedStyle(document.documentElement);
+    path('candidate', cs.getPropertyValue('--blue2').trim()||'#1558d6', 2);
+    path('real', cs.getPropertyValue('--sell').trim()||'#5b3fb5', 2);
+    var base=document.createElementNS(NS,'line'); base.setAttribute('x1',PL); base.setAttribute('x2',W-PR); base.setAttribute('y1',Y(500)); base.setAttribute('y2',Y(500));
+    base.setAttribute('stroke',cs.getPropertyValue('--muted').trim()||'#888'); base.setAttribute('stroke-width','1'); base.setAttribute('stroke-dasharray','3 3'); base.setAttribute('vector-effect','non-scaling-stroke'); svg.appendChild(base);
+    var c=el('div',{'class':'card chartwrap'}); c.appendChild(svg);
+    var lg=el('div',{'class':'legend'});
+    var a=el('span'); var i1=el('i'); i1.style.background=cs.getPropertyValue('--blue2').trim(); a.appendChild(i1); a.appendChild(document.createTextNode('CANDIDATE   '));
+    lg.appendChild(a);
+    if(pts.some(function(p){return typeof p.real==='number';})){ var b=el('span'); var i2=el('i'); i2.style.background=cs.getPropertyValue('--sell').trim(); b.appendChild(i2); b.appendChild(document.createTextNode('REAL   ')); lg.appendChild(b); }
+    lg.appendChild(document.createTextNode('dashed = $500 start'));
+    c.appendChild(lg);
+    return c;
+  }
+
+  function trades(list, multi){
+    var c=el('div',{'class':'card'}); var ul=el('ul',{'class':'list'});
+    (list||[]).forEach(function(a){
+      var li=el('li');
+      li.appendChild(t('span','tag '+(a.side==='buy'?'buy':'sell'), a.side==='buy'?'BUY':'SELL'));
+      var g=el('div',{'class':'grow'});
+      g.appendChild(t('div','sym', a.symbol+(multi?' ('+a.desk+')':'')));
+      g.appendChild(t('div','sub', a.time.replace(' ET','')+' ET \u00b7 '+(a.side==='buy'?'bought '+usd(a.usd):a.reason)));
+      li.appendChild(g);
+      var v=el('div',{'class':'val'});
+      if(a.side==='sell'){ v.appendChild(t('div',cls(a.result_usd), sgn(a.result_usd))); }
+      else { v.appendChild(t('div','sub', usd(a.usd))); }
+      li.appendChild(v); ul.appendChild(li);
+    });
+    c.appendChild(ul); return c;
+  }
+
+  function render(d){
+    var kids=[];
+    var desks=d.desks||[]; var multi=desks.length>1;
+    kids.push(t('h2','','Bots'));
+    desks.forEach(function(x){ kids.push(botCard(x)); });
+    var ch=chart(d.equity_series);
+    if(ch){ kids.push(t('h2','','Equity')); kids.push(ch); }
+    var opens=desks.map(openCard).filter(Boolean);
+    if(opens.length){ kids.push(t('h2','','Open trades')); opens.forEach(function(o){kids.push(o);}); }
+    var acts=d.activity||[];
+    if(acts.length){ kids.push(t('h2','','Recent buys and sells')); kids.push(trades(acts,multi)); }
+    kids.push(t('footer','','Updated '+d.updated+' \u00b7 Paper money, not real.'));
+    app.textContent=''; kids.forEach(function(k){ app.appendChild(k); });
+  }
+
+  var last=null;
+  function load(){
+    fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ last=d; render(d); })
+      .catch(function(){ if(!last){ app.textContent=''; app.appendChild(t('div','card err','Can\u2019t load data. Retrying\u2026')); } });
+  }
+  load(); setInterval(load,60000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
