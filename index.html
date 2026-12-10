@@ -1,11 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>JARVIS Trading</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>JARVIS Trading</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d91">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b3dff">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,193 +11,140 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-:root{
-  --blue:#0b3d91; --blue2:#1558d6; --bg:#eef3fb; --card:#ffffff; --text:#0d1b33; --muted:#566684;
-  --line:#d7e1f3; --up:#0a7a3d; --down:#c62828; --buy:#1558d6; --sell:#5b3fb5;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --blue:#0a2a66; --blue2:#4d8dff; --bg:#07122a; --card:#0f1f42; --text:#e9f0ff; --muted:#9db0d6;
-    --line:#1d3266; --up:#46d18a; --down:#ff7a7a; --buy:#6ea5ff; --sell:#b9a2ff; }
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 16px}
-header h1{margin:0;font-size:22px;letter-spacing:.2px}
-header p{margin:3px 0 0;font-size:13px;opacity:.85}
-main{max-width:640px;margin:0 auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 28px)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 4px 8px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
-.bot-name{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em}
-.equity{font-size:32px;font-weight:700;margin:2px 0 0;font-variant-numeric:tabular-nums}
-.pnl{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-.up{color:var(--up)} .down{color:var(--down)}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.small{font-size:13px;color:var(--muted);margin-top:6px}
-.wl{margin-top:8px;font-size:14px}
-.wl b{font-variant-numeric:tabular-nums}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}
-.grow{flex:1;min-width:0}
-.sym{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{font-size:12.5px;color:var(--muted)}
-.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.tag{display:inline-block;min-width:46px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.05em;border-radius:6px;padding:3px 0;color:#fff}
-.tag.buy{background:var(--buy)} .tag.sell{background:var(--sell)}
-@media (prefers-color-scheme: dark){ .tag{color:#07122a} }
-.chartwrap svg{width:100%;height:120px;display:block}
-.legend{font-size:12px;color:var(--muted);margin-top:4px}
-.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
-.err{color:var(--down)}
-</style>
-</head>
-<body>
-<header>
-  <h1>JARVIS Trading</h1>
-  <p>Paper money, not real.</p>
-</header>
-<main id="app"><div class="card">Loading…</div></main>
+:root{--ink:#0a1240;--bg:#1b3dff;--bg2:#0e1fa8;--yel:#ffd93b;--pink:#ff4fa3;--grn:#3dff8b;--cy:#3de6ff;--org:#ff8a3d}
+*{box-sizing:border-box}html,body{margin:0;font:15px/1.3 "Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(circle at 50% -10%,#3f66ff 0,transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 28px),linear-gradient(180deg,var(--bg),var(--bg2)) fixed;min-height:100vh;overflow-x:hidden}
+.px{font-family:"Arial Black","Impact",system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
+header{padding:calc(env(safe-area-inset-top) + 14px) 14px 4px;text-align:center}
+h1{margin:0;font-size:30px;color:var(--yel);text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1.2px var(--ink);letter-spacing:.06em}
+.upd{display:inline-flex;align-items:center;gap:7px;margin-top:6px;background:var(--ink);border:2px solid var(--cy);color:var(--cy);border-radius:999px;font-size:11.5px;font-weight:800;padding:3px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 28px)}
+.card{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:12px 14px 14px;margin-bottom:18px;position:relative}
+.card.p1{background:linear-gradient(#fff 0 66px,#fff7d1 66px)}.card.p2{background:linear-gradient(#fff 0 66px,#d8f6ff 66px)}
+.hd{display:flex;align-items:center;gap:10px}
+.av{width:46px;height:46px;border-radius:14px;border:3px solid var(--ink);display:grid;place-items:center;font-size:25px;flex:none;box-shadow:2px 2px 0 var(--ink)}
+.p1 .av{background:var(--yel)}.p2 .av{background:var(--cy)}
+.who{flex:1;min-width:0}.who small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.12em;color:#5a66a8}.who b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank{font-size:10.5px;background:var(--ink);color:var(--yel);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.big{font-size:44px;line-height:1;margin:14px 0 4px;letter-spacing:-.01em}
+.big.up{color:#0aa84f}.big.down{color:#e5153f}
+.sec{font-size:13px;font-weight:700;color:#334089;font-variant-numeric:tabular-nums}
+.sec b{color:var(--ink)}
+.cons{margin-top:6px;font-size:11.5px;font-weight:700;background:#ffe4c4;border:2px dashed var(--org);border-radius:10px;padding:4px 8px;color:#7a3a00}
+.goal{margin-top:12px}.goal .l{display:flex;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:.06em;color:#334089;margin-bottom:4px}
+.track{height:22px;border:3px solid var(--ink);border-radius:999px;background:#dde4ff;position:relative;overflow:hidden}
+.fill{height:100%;background:repeating-linear-gradient(115deg,var(--grn) 0 10px,#22d36d 10px 20px);border-right:3px solid var(--ink);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.fill.low{background:repeating-linear-gradient(115deg,var(--pink) 0 10px,#e93a8a 10px 20px)}
+.tick{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.box{border:3px solid var(--ink);border-radius:12px;background:#fff;text-align:center;padding:5px 2px;box-shadow:2px 2px 0 var(--ink)}
+.box small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;color:#5a66a8}.box b{font-size:20px;display:block;line-height:1.15}
+.box.w b{color:#0aa84f}.box.l b{color:#e5153f}.box.st{background:var(--yel)}.box.st.cold{background:#bfe9ff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.oc{border:2.5px solid var(--ink);border-radius:999px;font-size:11.5px;font-weight:800;padding:2px 9px;background:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.oc.up{background:#b9ffd5}.oc.down{background:#ffc2cf}.oc.dead{background:#ffc2cf}
+h2{font-size:21px;margin:6px 4px 12px;color:#fff;text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1px var(--ink)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin-bottom:9px;box-shadow:3px 3px 0 var(--ink)}
+.chip{font-size:11px;font-weight:900;letter-spacing:.06em;border:2.5px solid var(--ink);border-radius:8px;padding:3px 0;width:50px;text-align:center;flex:none}
+.chip.b{background:var(--grn)}.chip.s{background:var(--pink);color:#fff}
+.g{flex:1;min-width:0}.sy{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh{font-size:11px;font-weight:700;color:#5a66a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{font-weight:900;font-size:13.5px;border-radius:10px;border:2.5px solid var(--ink);padding:3px 8px;flex:none;font-variant-numeric:tabular-nums}
+.res.up{background:var(--grn)}.res.down{background:#ff9db8}.res.in{background:#dde4ff}
+.note{text-align:center;font-size:11.5px;font-weight:800;color:#cfe0ff;margin-top:16px}
+.msg{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px 14px;margin-bottom:18px;text-align:center;font-weight:900}
+.upd.bad{border-color:var(--pink);color:#ffd0e6}
+.upd.bad .dot{background:var(--pink)}
+</style></head><body>
+<header><h1 class="px">JARVIS</h1><div class="upd"><i class="dot"></i><span id="upd"></span></div></header>
+<main><div id="bots"><div class="msg px" id="loading">Loading…</div></div><h2 class="px">Match log</h2><ul class="log" id="feed"></ul><div class="note">PAPER MONEY ONLY · NO REAL FUNDS</div></main>
 <script>
-(function(){
-  var app = document.getElementById('app');
-  var MINUS = '\u2212';
-  function usd(n){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function sgn(n){ var s=usd(Math.abs(n)); return n>0?'+'+s:(n<0?MINUS+s:s); }
-  function pct(n){ var s=Math.abs(n).toFixed(1)+'%'; return n>0?'+'+s:(n<0?MINUS+s:s); }
-  function cls(n){ return n>0?'up':(n<0?'down':''); }
-  function el(tag, props, kids){
-    var e=document.createElement(tag);
-    if(props){ for(var k in props){ if(k==='class') e.className=props[k]; else e.setAttribute(k,props[k]); } }
-    (kids||[]).forEach(function(c){ if(c==null) return; e.appendChild(typeof c==='string'?document.createTextNode(c):c); });
-    return e;
-  }
-  function t(tag, cls_, text){ var e=el(tag, cls_?{'class':cls_}:null); e.textContent=text; return e; }
+var D = null;            // latest good data.json
+var renderedOnce = false;
+var SHOW = ['candidate', 'real'];   // only FOMO CANDIDATE and FOMO CANDIDATE REAL
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n,sign){var a=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?'\u2212':(sign?'+':''))+'$'+a}
+function pct(n,sign){var a=Math.abs(n).toFixed(1);return (n<0?'\u2212':(sign?'+':''))+a+'%'}
+function cls(n){return n>0?'up':(n<0?'down':'flat')}
+function desk(id){return ((D&&D.desks)||[]).filter(function(d){return d.id===id})[0]}
+function tag(d){return d.id==='real'?'REAL':'CANDIDATE'}
+function series(key){return ((D&&D.equity_series)||[]).map(function(e){return e[key]}).filter(function(v){return v!=null})}
+function trades(d){var tg=tag(d);return ((D&&D.recent_trades)||(D&&D.activity)||[]).filter(function(t){return isShownDesk(t.desk)&&t.desk===tg&&t.side==='sell'&&typeof t.result_usd==='number'})}
+function streak(d){var t=trades(d);if(!t.length)return {n:0,w:true};var w=t[0].result_usd>0,n=0;for(var i=0;i<t.length;i++){if((t[i].result_usd>0)===w)n++;else break}return {n:n,w:w}}
+function best(d){var t=trades(d);return t.length?t.reduce(function(a,b){return b.result_usd>a.result_usd?b:a}):null}
+function worst(d){var t=trades(d);return t.length?t.reduce(function(a,b){return b.result_usd<a.result_usd?b:a}):null}
+function isDead(o){return /dead/i.test(o.status)}
+function isRug(t){return /rug/i.test(t.reason)}
+function icon(t){if(t.side==='buy')return '\uD83D\uDED2';if(isRug(t))return '\uD83D\uDC80';if(t.result_usd>=14)return '\uD83D\uDE80';if(t.result_usd>0)return '\u2705';return '\uD83D\uDD3B'}
+function why(t){var r=t.reason||'';if(/rug/i.test(r))return 'rug pull \u2013 liquidity gone';if(/trailing/i.test(r))return 'took profit';if(/stop/i.test(r))return 'stop loss';return r}
+function chart(vals,w,h,pad,base){
+  var lo=Math.min.apply(null,vals.concat([base])),hi=Math.max.apply(null,vals.concat([base]));var span=(hi-lo)||1;lo-=span*.08;hi+=span*.08;
+  var n=vals.length,pts=vals.map(function(v,i){return [pad+(w-2*pad)*(n===1?0:i/(n-1)),pad+(h-2*pad)*(1-(v-lo)/(hi-lo))]});
+  var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(var i=0;i<n-1;i++){var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+='C'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}
+  var last=pts[n-1],first=pts[0];
+  return {line:d,area:d+'L'+last[0].toFixed(1)+' '+(h-pad)+'L'+first[0].toFixed(1)+' '+(h-pad)+'Z',last:last,baseY:pad+(h-2*pad)*(1-(base-lo)/(hi-lo)),pts:pts,lo:lo,hi:hi};
+}
+function countUp(el,to,fmt,ms){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||/static/.test(location.search)){el.textContent=fmt(to);return}
+  var t0=null;function f(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f);else el.textContent=fmt(to)}
+  requestAnimationFrame(f);
+}
+function runCounts(){var els=document.querySelectorAll('[data-count]');for(var i=0;i<els.length;i++){var e=els[i];var v=parseFloat(e.getAttribute('data-count')),k=e.getAttribute('data-fmt');countUp(e,v,k==='pnl'?function(x){return money(x,true)}:function(x){return money(x)},1100)}}
 
-  function botCard(d){
-    var real = d.id==='real';
-    var c = el('div',{'class':'card'});
-    c.appendChild(t('div','bot-name', real ? 'FOMO CANDIDATE REAL (realistic)' : 'FOMO CANDIDATE'));
-    var top = el('div',{'class':'row'});
-    top.appendChild(t('div','equity', usd(d.equity)));
-    var p = el('div',null);
-    p.appendChild(t('div','pnl '+cls(d.pnl), sgn(d.pnl)+' ('+pct(d.pnl_pct)+')'));
-    p.appendChild(t('div','sub', 'vs '+usd(d.start).replace('.00','')+' start'));
-    top.appendChild(p);
-    c.appendChild(top);
-    var wl = el('div',{'class':'wl'});
-    wl.appendChild(document.createTextNode('Results: '));
-    wl.appendChild(t('b','up', (d.wins||0)+' wins'));
-    wl.appendChild(document.createTextNode(' \u00b7 '));
-    wl.appendChild(t('b','down', (d.losses||0)+' losses'));
-    wl.appendChild(document.createTextNode(' \u00b7 '+(d.open||[]).length+' open'));
-    c.appendChild(wl);
-    if(real){
-      c.appendChild(t('div','small','Realistic value (sell-now, dead pools at $0): '+usd(d.conservative_equity)));
-    } else {
-      c.appendChild(t('div','small','If dead pools count $0: '+usd(d.conservative_equity)+' ('+sgn(d.conservative_pnl)+')'));
-    }
-    return c;
+var GOAL=1000;
+function isShownDesk(lbl){var s=String(lbl||'').toUpperCase().replace('FOMO ','').trim();return s==='CANDIDATE'||s==='REAL'}
+function num(n){return typeof n==='number'&&isFinite(n)?n:0}
+function player(d,key,n){
+  var st=streak(d),eq=num(d.equity),pnl=num(d.pnl),start=num(d.start)||500;
+  var prog=Math.max(0,Math.min(100,100*eq/GOAL)),startPos=100*start/GOAL;
+  var cons=(key==='candidate'&&typeof d.conservative_equity==='number')?'<div class="cons">\uD83D\uDC80 Dead pools = $0 \u2192 <b>'+money(d.conservative_equity)+'</b> ('+money(num(d.conservative_pnl),true)+')</div>':'';
+  var chips=(d.open||[]).map(function(o){return isDead(o)?'<span class="oc dead">\uD83D\uDC80 '+esc(o.symbol)+' $0</span>':'<span class="oc '+cls(num(o.change_pct))+'">'+esc(o.symbol)+' '+pct(num(o.change_pct),true)+'</span>'}).join('');
+  var big=renderedOnce?'>'+money(pnl,true):' data-count="'+pnl+'" data-fmt="pnl">'+money(0,true);
+  return '<section class="card p'+n+'"><div class="hd"><div class="av">'+(key==='candidate'?'\uD83E\uDD16':'\uD83C\uDFAF')+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
+  +'<div class="big px '+cls(pnl)+'"'+big+'</div>'
+  +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+cons
+  +'<div class="goal"><div class="l"><span>PROGRESS TO GOAL</span><span>'+money(eq)+' / '+money(GOAL)+'</span></div><div class="track"><div class="fill '+(pnl<0?'low':'')+'" data-w="'+prog.toFixed(1)+'"'+(renderedOnce?' style="width:'+prog.toFixed(1)+'%"':'')+'></div><i class="tick" style="left:'+startPos+'%"></i></div><div class="sec" style="font-size:10.5px;margin-top:3px">black line = $500 start</div></div>'
+  +'<div class="row3"><div class="box w"><small>WINS</small><b class="px">'+num(d.wins)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(d.losses)+'</b></div><div class="box st '+(st.w?'':'cold')+'"><small>STREAK</small><b class="px">'+(st.w?'\uD83D\uDD25':'\u2744\uFE0F')+' '+st.n+(st.w?'W':'L')+'</b></div></div>'
+  +'<div class="chips">'+chips+'</div></section>';
+}
+function feedItem(t){var sell=t.side==='sell';
+  return '<li><span class="chip px '+(sell?'s':'b')+'">'+(sell?'SELL':'BUY')+'</span><div class="g"><div class="sy">'+icon(t)+' '+esc(t.symbol)+'</div><div class="wh">'+(sell?esc(why(t)):'opened')+' \u00B7 '+esc(t.desk)+' \u00B7 '+esc(String(t.time||'').replace(' ET',''))+'</div></div>'
+  +(sell?'<span class="res '+cls(num(t.result_usd))+'">'+money(num(t.result_usd),true)+'</span>':'<span class="res in">'+money(num(t.usd))+'</span>')+'</li>';
+}
+function setUpd(text,bad){var u=document.querySelector('.upd');document.getElementById('upd').textContent=text;u.className='upd'+(bad?' bad':'')}
+function render(d){
+  D=d;
+  setUpd('UPDATED '+String(d.updated||'').toUpperCase(),false);
+  var bots=SHOW.map(function(id,i){var x=desk(id);return x?player(x,id,i+1):''}).join('');
+  document.getElementById('bots').innerHTML=bots||'<div class="msg px">No bot data yet</div>';
+  if(!renderedOnce){
+    setTimeout(function(){var f=document.querySelectorAll('.fill');for(var i=0;i<f.length;i++)f[i].style.width=f[i].getAttribute('data-w')+'%'},60);
+    runCounts();
   }
-
-  function openCard(d){
-    var c = el('div',{'class':'card'});
-    c.appendChild(t('div','bot-name', d.id==='real'?'REAL':'CANDIDATE'));
-    var ul = el('ul',{'class':'list'});
-    (d.open||[]).forEach(function(o){
-      var li = el('li');
-      var g = el('div',{'class':'grow'});
-      g.appendChild(t('div','sym', o.symbol));
-      g.appendChild(t('div','sub', 'In '+usd(o.in_usd)+' \u00b7 '+o.status));
-      li.appendChild(g);
-      var v = el('div',{'class':'val'});
-      v.appendChild(t('div','', usd(o.value_usd)));
-      v.appendChild(t('div','sub '+cls(o.change_pct), pct(o.change_pct)));
-      li.appendChild(v);
-      ul.appendChild(li);
-    });
-    if(!(d.open||[]).length) return null;
-    c.appendChild(ul);
-    return c;
-  }
-
-  function chart(series){
-    var pts = (series||[]);
-    var W=320,H=120,PL=4,PR=4,PT=8,PB=8;
-    var vals=[]; pts.forEach(function(p){ if(typeof p.candidate==='number') vals.push(p.candidate); if(typeof p.real==='number') vals.push(p.real); });
-    if(pts.length<2 || !vals.length) return null;
-    vals.push(500);
-    var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals); if(hi-lo<1){hi+=1;lo-=1;}
-    var X=function(i){ return PL+(W-PL-PR)*i/(pts.length-1); };
-    var Y=function(v){ return PT+(H-PT-PB)*(1-(v-lo)/(hi-lo)); };
-    var NS='http://www.w3.org/2000/svg';
-    var svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('preserveAspectRatio','none');
-    function path(key,color,w,dash){
-      var d='',pen=false;
-      pts.forEach(function(p,i){ var v=p[key]; if(typeof v!=='number'){pen=false;return;} d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' '; pen=true; });
-      if(!d) return;
-      var e=document.createElementNS(NS,'path'); e.setAttribute('d',d); e.setAttribute('fill','none'); e.setAttribute('stroke',color);
-      e.setAttribute('stroke-width',w); e.setAttribute('stroke-linejoin','round'); e.setAttribute('vector-effect','non-scaling-stroke');
-      if(dash) e.setAttribute('stroke-dasharray',dash); svg.appendChild(e);
-    }
-    var cs=getComputedStyle(document.documentElement);
-    path('candidate', cs.getPropertyValue('--blue2').trim()||'#1558d6', 2);
-    path('real', cs.getPropertyValue('--sell').trim()||'#5b3fb5', 2);
-    var base=document.createElementNS(NS,'line'); base.setAttribute('x1',PL); base.setAttribute('x2',W-PR); base.setAttribute('y1',Y(500)); base.setAttribute('y2',Y(500));
-    base.setAttribute('stroke',cs.getPropertyValue('--muted').trim()||'#888'); base.setAttribute('stroke-width','1'); base.setAttribute('stroke-dasharray','3 3'); base.setAttribute('vector-effect','non-scaling-stroke'); svg.appendChild(base);
-    var c=el('div',{'class':'card chartwrap'}); c.appendChild(svg);
-    var lg=el('div',{'class':'legend'});
-    var a=el('span'); var i1=el('i'); i1.style.background=cs.getPropertyValue('--blue2').trim(); a.appendChild(i1); a.appendChild(document.createTextNode('CANDIDATE   '));
-    lg.appendChild(a);
-    if(pts.some(function(p){return typeof p.real==='number';})){ var b=el('span'); var i2=el('i'); i2.style.background=cs.getPropertyValue('--sell').trim(); b.appendChild(i2); b.appendChild(document.createTextNode('REAL   ')); lg.appendChild(b); }
-    lg.appendChild(document.createTextNode('dashed = $500 start'));
-    c.appendChild(lg);
-    return c;
-  }
-
-  function trades(list, multi){
-    var c=el('div',{'class':'card'}); var ul=el('ul',{'class':'list'});
-    (list||[]).forEach(function(a){
-      var li=el('li');
-      li.appendChild(t('span','tag '+(a.side==='buy'?'buy':'sell'), a.side==='buy'?'BUY':'SELL'));
-      var g=el('div',{'class':'grow'});
-      g.appendChild(t('div','sym', a.symbol+(multi?' ('+a.desk+')':'')));
-      g.appendChild(t('div','sub', a.time.replace(' ET','')+' ET \u00b7 '+(a.side==='buy'?'bought '+usd(a.usd):a.reason)));
-      li.appendChild(g);
-      var v=el('div',{'class':'val'});
-      if(a.side==='sell'){ v.appendChild(t('div',cls(a.result_usd), sgn(a.result_usd))); }
-      else { v.appendChild(t('div','sub', usd(a.usd))); }
-      li.appendChild(v); ul.appendChild(li);
-    });
-    c.appendChild(ul); return c;
-  }
-
-  function render(d){
-    var kids=[];
-    var desks=d.desks||[]; var multi=desks.length>1;
-    kids.push(t('h2','','Bots'));
-    desks.forEach(function(x){ kids.push(botCard(x)); });
-    var ch=chart(d.equity_series);
-    if(ch){ kids.push(t('h2','','Equity')); kids.push(ch); }
-    var opens=desks.map(openCard).filter(Boolean);
-    if(opens.length){ kids.push(t('h2','','Open trades')); opens.forEach(function(o){kids.push(o);}); }
-    var acts=d.activity||[];
-    if(acts.length){ kids.push(t('h2','','Recent buys and sells')); kids.push(trades(acts,multi)); }
-    kids.push(t('footer','','Updated '+d.updated+' \u00b7 Paper money, not real.'));
-    app.textContent=''; kids.forEach(function(k){ app.appendChild(k); });
-  }
-
-  var last=null;
-  function load(){
-    fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){ last=d; render(d); })
-      .catch(function(){ if(!last){ app.textContent=''; app.appendChild(t('div','card err','Can\u2019t load data. Retrying\u2026')); } });
-  }
-  load(); setInterval(load,60000);
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
-})();
-</script>
-</body>
-</html>
+  var acts=(d.activity||d.recent_trades||[]).filter(function(t){return isShownDesk(t.desk)});
+  document.getElementById('feed').innerHTML=acts.length?acts.map(feedItem).join(''):'<li><div class="g"><div class="sy">No buys or sells yet</div></div></li>';
+  renderedOnce=true;
+}
+function loadFailed(){
+  if(D){ setUpd('UPDATED '+String(D.updated||'').toUpperCase()+' \u00B7 RECONNECTING',true); }
+  else { setUpd('CONNECTING\u2026',true); document.getElementById('bots').innerHTML='<div class="msg px">Can\u2019t load data. Retrying\u2026</div>'; }
+}
+var inflight=false;
+function load(){
+  if(inflight) return;
+  inflight=true;
+  fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ if(!d||typeof d!=='object'||!Array.isArray(d.desks)) throw new Error('bad data'); render(d); })
+    .catch(function(){ loadFailed(); })
+    .then(function(){ inflight=false; });
+}
+load(); setInterval(load,60000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+window.addEventListener('online',load);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script></body></html>
