@@ -62,13 +62,13 @@ h2{font-size:21px;margin:6px 4px 12px;color:#fff;text-shadow:3px 3px 0 var(--ink
 <script>
 var D = null;            // latest good data.json
 var renderedOnce = false;
-var SHOW = ['candidate', 'real'];   // only FOMO CANDIDATE and FOMO CANDIDATE REAL
+var SHOW = ['candidate', 'real', 'v2'];   // FOMO CANDIDATE, FOMO CANDIDATE REAL and FOMO V2
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function money(n,sign){var a=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?'\u2212':(sign?'+':''))+'$'+a}
 function pct(n,sign){var a=Math.abs(n).toFixed(1);return (n<0?'\u2212':(sign?'+':''))+a+'%'}
 function cls(n){return n>0?'up':(n<0?'down':'flat')}
 function desk(id){return ((D&&D.desks)||[]).filter(function(d){return d.id===id})[0]}
-function tag(d){return d.id==='real'?'REAL':'CANDIDATE'}
+function tag(d){return d.id==='real'?'REAL':(d.id==='v2'?'V2':'CANDIDATE')}
 function series(key){return ((D&&D.equity_series)||[]).map(function(e){return e[key]}).filter(function(v){return v!=null})}
 function trades(d){var tg=tag(d);return ((D&&D.recent_trades)||(D&&D.activity)||[]).filter(function(t){return isShownDesk(t.desk)&&t.desk===tg&&t.side==='sell'&&typeof t.result_usd==='number'})}
 function streak(d){var t=trades(d);if(!t.length)return {n:0,w:true};var w=t[0].result_usd>0,n=0;for(var i=0;i<t.length;i++){if((t[i].result_usd>0)===w)n++;else break}return {n:n,w:w}}
@@ -97,7 +97,7 @@ function countUp(el,to,fmt,ms){
 function runCounts(){var els=document.querySelectorAll('[data-count]');for(var i=0;i<els.length;i++){var e=els[i];var v=parseFloat(e.getAttribute('data-count')),k=e.getAttribute('data-fmt');countUp(e,v,k==='pnl'?function(x){return money(x,true)}:function(x){return money(x)},1100)}}
 
 var GOAL=1000;
-function isShownDesk(lbl){var s=String(lbl||'').toUpperCase().replace('FOMO ','').trim();return s==='CANDIDATE'||s==='REAL'}
+function isShownDesk(lbl){var s=String(lbl||'').toUpperCase().replace('FOMO ','').trim();return s==='CANDIDATE'||s==='REAL'||s==='V2'}
 function num(n){return typeof n==='number'&&isFinite(n)?n:0}
 function player(d,key,n){
   var st=streak(d),eq=num(d.equity),pnl=num(d.pnl),start=num(d.start)||500;
@@ -105,7 +105,7 @@ function player(d,key,n){
   var cons=(key==='candidate'&&typeof d.conservative_equity==='number')?'<div class="cons">\uD83D\uDC80 Dead pools = $0 \u2192 <b>'+money(d.conservative_equity)+'</b> ('+money(num(d.conservative_pnl),true)+')</div>':'';
   var chips=(d.open||[]).map(function(o){return isDead(o)?'<span class="oc dead">\uD83D\uDC80 '+esc(o.symbol)+' $0</span>':'<span class="oc '+cls(num(o.change_pct))+'">'+esc(o.symbol)+' '+pct(num(o.change_pct),true)+'</span>'}).join('');
   var big=renderedOnce?'>'+money(pnl,true):' data-count="'+pnl+'" data-fmt="pnl">'+money(0,true);
-  return '<section class="card p'+n+'"><div class="hd"><div class="av">'+(key==='candidate'?'\uD83E\uDD16':'\uD83C\uDFAF')+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
+  return '<section class="card p'+n+'"><div class="hd"><div class="av">'+(key==='candidate'?'\uD83E\uDD16':(key==='v2'?'\uD83D\uDEE1\uFE0F':'\uD83C\uDFAF'))+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
   +'<div class="big px '+cls(pnl)+'"'+big+'</div>'
   +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+cons
   +'<div class="goal"><div class="l"><span>PROGRESS TO GOAL</span><span>'+money(eq)+' / '+money(GOAL)+'</span></div><div class="track"><div class="fill '+(pnl<0?'low':'')+'" data-w="'+prog.toFixed(1)+'"'+(renderedOnce?' style="width:'+prog.toFixed(1)+'%"':'')+'></div><i class="tick" style="left:'+startPos+'%"></i></div><div class="sec" style="font-size:10.5px;margin-top:3px">black line = $500 start</div></div>'
