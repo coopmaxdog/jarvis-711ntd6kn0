@@ -1,5 +1,5 @@
 // Minimal service worker: network first, cached app shell as a fallback. data.json is never cached.
-const CACHE = "jarvis-shell-v2"; // v2: Arcade Scoreboard design
+const CACHE = "jarvis-shell-v3"; // v2: Arcade Scoreboard design
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
