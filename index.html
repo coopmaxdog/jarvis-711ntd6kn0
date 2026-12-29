@@ -120,7 +120,7 @@ function setUpd(text,bad){var u=document.querySelector('.upd');document.getEleme
 function render(d){
   D=d;
   setUpd('UPDATED '+String(d.updated||'').toUpperCase(),false);
-  var bots=((D&&D.desks)||[]).map(function(d){return d.id}).map(function(id,i){var x=desk(id);return x?player(x,id,i+1):''}).join('');
+  var bots=((D&&D.desks)||[]).slice().sort(function(a,b){return num(b.pnl)-num(a.pnl)}).map(function(d){return d.id}).map(function(id,i){var x=desk(id);return x?player(x,id,i+1):''}).join('');
   document.getElementById('bots').innerHTML=bots||'<div class="msg px">No bot data yet</div>';
   if(!renderedOnce){
     setTimeout(function(){var f=document.querySelectorAll('.fill');for(var i=0;i<f.length;i++)f[i].style.width=f[i].getAttribute('data-w')+'%'},60);
