@@ -109,7 +109,7 @@ function player(d,key,n){
   +'<div class="big px '+cls(pnl)+'"'+big+'</div>'
   +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+cons
   +'<div class="goal"><div class="l"><span>PROGRESS TO GOAL</span><span>'+money(eq)+' / '+money(GOAL)+'</span></div><div class="track"><div class="fill '+(pnl<0?'low':'')+'" data-w="'+prog.toFixed(1)+'"'+(renderedOnce?' style="width:'+prog.toFixed(1)+'%"':'')+'></div><i class="tick" style="left:'+startPos+'%"></i></div><div class="sec" style="font-size:10.5px;margin-top:3px">black line = $500 start</div></div>'
-  +'<div class="row3"><div class="box w"><small>WINS</small><b class="px">'+num(d.wins)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(d.losses)+'</b></div><div class="box st '+(st.w?'':'cold')+'"><small>STREAK</small><b class="px">'+(st.w?'\uD83D\uDD25':'\u2744\uFE0F')+' '+st.n+(st.w?'W':'L')+'</b></div></div>'
+  +'<div class="row3"><div class="box w"><small>WINS</small><b class="px">'+num(d.wins)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(d.losses)+'</b></div>'+(function(){var op=(d.open||[]),up=op.filter(function(o){return num(o.change_pct)>=0}).length;return '<div class="box st '+(up>=op.length-up?'':'cold')+'"><small>HOLDING NOW</small><b class="px">'+op.length+' <span style="font-size:.7em">('+up+'\u25B2 '+(op.length-up)+'\u25BC)</span></b></div>'})()+'</div>'
   +'<div class="chips">'+chips+'</div></section>';
 }
 function feedItem(t){var sell=t.side==='sell';
