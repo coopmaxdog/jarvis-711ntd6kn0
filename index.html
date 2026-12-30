@@ -98,6 +98,7 @@ function runCounts(){var els=document.querySelectorAll('[data-count]');for(var i
 
 var GOAL=1000;
 function isShownDesk(lbl){var s=String(lbl||'').toUpperCase().replace('FOMO ','').trim();if(!s)return false;var ds=(D&&D.desks)||[];for(var i=0;i<ds.length;i++){var n=String(ds[i].name||'').toUpperCase().replace('FOMO ','').trim();if(s===n||s===tag(ds[i]).toUpperCase())return true}return false}
+function startDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.reset_at||d.started_at||d.start_date||''));if(!m)return '';var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1];return mo?'<div class="sec">Started <b>'+mo+' '+(+m[3])+', '+m[1]+'</b></div>':''}
 function num(n){return typeof n==='number'&&isFinite(n)?n:0}
 function player(d,key,n){
   var st=streak(d),eq=num(d.equity),pnl=num(d.pnl),start=num(d.start)||500;
@@ -107,7 +108,7 @@ function player(d,key,n){
   var big=renderedOnce?'>'+money(pnl,true):' data-count="'+pnl+'" data-fmt="pnl">'+money(0,true);
   return '<section class="card p'+n+'"><div class="hd"><div class="av">'+({candidate:'\uD83E\uDD16',real:'\uD83C\uDFAF',v2:'\uD83D\uDEE1\uFE0F',v4:'\uD83E\uDDE0',stocks:'\uD83D\uDCC8',sp500:'\uD83D\uDCCA',macro:'\uD83C\uDF0D',crypto_majors:'\u20BF',trend_cta:'\uD83C\uDF0A',haa_hybrid:'\u2696\uFE0F',poly_btc_5m:'\u26A1'}[key]||'\uD83E\uDD16')+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
   +'<div class="big px '+cls(pnl)+'"'+big+'</div>'
-  +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+cons
+  +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+startDate(d)+cons
   +'<div class="goal"><div class="l"><span>PROGRESS TO GOAL</span><span>'+money(eq)+' / '+money(GOAL)+'</span></div><div class="track"><div class="fill '+(pnl<0?'low':'')+'" data-w="'+prog.toFixed(1)+'"'+(renderedOnce?' style="width:'+prog.toFixed(1)+'%"':'')+'></div><i class="tick" style="left:'+startPos+'%"></i></div><div class="sec" style="font-size:10.5px;margin-top:3px">black line = $500 start</div></div>'
   +'<div class="row3"><div class="box w"><small>WINS</small><b class="px">'+num(d.wins)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(d.losses)+'</b></div>'+(function(){var op=(d.open||[]),up=op.filter(function(o){return num(o.change_pct)>=0}).length;return '<div class="box st '+(up>=op.length-up?'':'cold')+'"><small>HOLDING NOW</small><b class="px">'+op.length+' <span style="font-size:.7em">('+up+'\u25B2 '+(op.length-up)+'\u25BC)</span></b></div>'})()+'</div>'
   +'<div class="chips">'+chips+'</div></section>';
