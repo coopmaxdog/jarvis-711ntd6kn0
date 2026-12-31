@@ -247,7 +247,11 @@ function hideSheet(){
   var sh=document.getElementById('sheet');
   sh.classList.remove('on'); sh.hidden=true;
   document.body.classList.remove('sheetopen'); document.body.style.top='';
-  window.scrollTo(0,sheetScroll);
+  var y=sheetScroll;
+  window.scrollTo(0,y);
+  // iPhone Safari may apply its own history scroll restoration after popstate; re-apply shortly after
+  setTimeout(function(){ if(!sheetId) window.scrollTo(0,y); },0);
+  setTimeout(function(){ if(!sheetId) window.scrollTo(0,y); },80);
 }
 function closeSheet(){
   if(!sheetId) return;
@@ -256,6 +260,7 @@ function closeSheet(){
 }
 function refreshSheet(){ if(sheetId){ paintSheet(sheetId,sheetDoc,false); fetchSheet(sheetId); } }
 (function(){
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
   var bots=document.getElementById('bots');
   bots.addEventListener('click',function(e){ var c=e.target.closest?e.target.closest('.card[data-desk]'):null; if(c) openSheet(c.getAttribute('data-desk')); });
   bots.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var c=e.target.closest?e.target.closest('.card[data-desk]'):null; if(c){ e.preventDefault(); openSheet(c.getAttribute('data-desk')); } });
