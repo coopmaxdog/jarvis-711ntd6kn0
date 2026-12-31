@@ -56,9 +56,31 @@ h2{font-size:21px;margin:6px 4px 12px;color:#fff;text-shadow:3px 3px 0 var(--ink
 .msg{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px 14px;margin-bottom:18px;text-align:center;font-weight:900}
 .upd.bad{border-color:var(--pink);color:#ffd0e6}
 .upd.bad .dot{background:var(--pink)}
+.card[data-desk]{cursor:pointer;-webkit-tap-highlight-color:rgba(255,217,59,.35);touch-action:manipulation}
+.card[data-desk]:active{transform:translate(2px,2px);box-shadow:4px 4px 0 var(--ink)}
+.card[data-desk]:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+.tap{margin-top:10px;text-align:right;font-size:11px;font-weight:900;letter-spacing:.08em;color:#334089}
+.tap span{display:inline-block;background:var(--yel);border:2.5px solid var(--ink);border-radius:999px;padding:3px 10px;box-shadow:2px 2px 0 var(--ink);color:var(--ink)}
+body.sheetopen{overflow:hidden;position:fixed;left:0;right:0;width:100%}
+.sheet{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;color:#fff;
+ background:radial-gradient(circle at 50% -10%,#3f66ff 0,transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 28px),linear-gradient(180deg,var(--bg),var(--bg2))}
+.sheet.on{display:block}
+.shd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--ink);border-bottom:4px solid var(--yel)}
+.shd .bk{flex:none;font:inherit;font-size:14px;font-weight:900;color:var(--ink);background:var(--yel);border:3px solid #fff;border-radius:12px;padding:7px 12px;box-shadow:2px 2px 0 #000;touch-action:manipulation;cursor:pointer}
+.shd .tt{flex:1;min-width:0}.shd .tt small{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--cy)}.shd .tt b{display:block;font-size:19px;color:var(--yel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbody{padding:12px 12px calc(env(safe-area-inset-bottom) + 28px)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sgrid .box b{font-size:17px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin-bottom:9px;box-shadow:3px 3px 0 var(--ink)}
+.tl .r1{display:flex;align-items:center;gap:8px}
+.tl .r2{margin-top:5px;font-size:12px;font-weight:700;color:#334089;font-variant-numeric:tabular-nums}
+.tl .r3{margin-top:2px;font-size:11px;font-weight:700;color:#5a66a8}
+.tl .tm{font-size:11px;font-weight:800;color:#5a66a8;text-align:right;flex:none;font-variant-numeric:tabular-nums}
 </style></head><body>
 <header><h1 class="px">JARVIS</h1><div class="upd"><i class="dot"></i><span id="upd"></span></div></header>
 <main><div id="bots"><div class="msg px" id="loading">Loading…</div></div><h2 class="px">Match log</h2><ul class="log" id="feed"></ul><div class="note">PAPER MONEY ONLY · NO REAL FUNDS</div></main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div class="shd"><button type="button" class="bk px" id="sheetClose" aria-label="Close trade history">&#8249; Back</button><div class="tt"><small>ALL TRADES</small><b class="px" id="sheetTitle"></b></div></div><div class="sbody" id="sheetBody"></div></div>
 <script>
 var D = null;            // latest good data.json
 var renderedOnce = false;
@@ -106,12 +128,12 @@ function player(d,key,n){
   var cons=(key==='candidate'&&typeof d.conservative_equity==='number')?'<div class="cons">\uD83D\uDC80 Dead pools = $0 \u2192 <b>'+money(d.conservative_equity)+'</b> ('+money(num(d.conservative_pnl),true)+')</div>':'';
   var chips=(d.open||[]).map(function(o){return isDead(o)?'<span class="oc dead">\uD83D\uDC80 '+esc(o.symbol)+' $0</span>':'<span class="oc '+cls(num(o.change_pct))+'">'+esc(o.symbol)+' '+pct(num(o.change_pct),true)+'</span>'}).join('');
   var big=renderedOnce?'>'+money(pnl,true):' data-count="'+pnl+'" data-fmt="pnl">'+money(0,true);
-  return '<section class="card p'+n+'"><div class="hd"><div class="av">'+({candidate:'\uD83E\uDD16',real:'\uD83C\uDFAF',v2:'\uD83D\uDEE1\uFE0F',v4:'\uD83E\uDDE0',stocks:'\uD83D\uDCC8',sp500:'\uD83D\uDCCA',macro:'\uD83C\uDF0D',crypto_majors:'\u20BF',trend_cta:'\uD83C\uDF0A',haa_hybrid:'\u2696\uFE0F',poly_btc_5m:'\u26A1'}[key]||'\uD83E\uDD16')+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
+  return '<section class="card p'+n+'" data-desk="'+esc(d.id)+'" role="button" tabindex="0" aria-label="'+esc(d.name)+': tap to see all trades'">'<div class="hd"><div class="av">'+({candidate:'\uD83E\uDD16',real:'\uD83C\uDFAF',v2:'\uD83D\uDEE1\uFE0F',v4:'\uD83E\uDDE0',stocks:'\uD83D\uDCC8',sp500:'\uD83D\uDCCA',macro:'\uD83C\uDF0D',crypto_majors:'\u20BF',trend_cta:'\uD83C\uDF0A',haa_hybrid:'\u2696\uFE0F',poly_btc_5m:'\u26A1'}[key]||'\uD83E\uDD16')+'</div><div class="who"><small>PLAYER '+n+'</small><b class="px">'+esc(d.name)+'</b></div><span class="rank px">'+num(d.closed)+' games</span></div>'
   +'<div class="big px '+cls(pnl)+'"'+big+'</div>'
   +'<div class="sec">'+pct(num(d.pnl_pct),true)+' \u00B7 '+(key==='candidate'?'marked equity ':'equity ')+'<b>'+money(eq)+'</b></div>'+startDate(d)+cons
   +'<div class="goal"><div class="l"><span>PROGRESS TO GOAL</span><span>'+money(eq)+' / '+money(GOAL)+'</span></div><div class="track"><div class="fill '+(pnl<0?'low':'')+'" data-w="'+prog.toFixed(1)+'"'+(renderedOnce?' style="width:'+prog.toFixed(1)+'%"':'')+'></div><i class="tick" style="left:'+startPos+'%"></i></div><div class="sec" style="font-size:10.5px;margin-top:3px">black line = $500 start</div></div>'
   +'<div class="row3"><div class="box w"><small>WINS</small><b class="px">'+num(d.wins)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(d.losses)+'</b></div>'+(function(){var op=(d.open||[]),up=op.filter(function(o){return num(o.change_pct)>=0}).length;return '<div class="box st '+(up>=op.length-up?'':'cold')+'"><small>HOLDING NOW</small><b class="px">'+op.length+' <span style="font-size:.7em">('+up+'\u25B2 '+(op.length-up)+'\u25BC)</span></b></div>'})()+'</div>'
-  +'<div class="chips">'+chips+'</div></section>';
+  +'<div class="chips">'+chips+'</div><div class="tap"><span>TAP FOR ALL TRADES &#8250;</span></div></section>';
 }
 function feedItem(t){var sell=t.side==='sell';
   return '<li><span class="chip px '+(sell?'s':'b')+'">'+(sell?'SELL':'BUY')+'</span><div class="g"><div class="sy">'+icon(t)+' '+esc(t.symbol)+'</div><div class="wh">'+(sell?esc(why(t)):'opened')+' \u00B7 '+esc(t.desk)+' \u00B7 '+esc(String(t.time||'').replace(' ET',''))+'</div></div>'
@@ -130,6 +152,7 @@ function render(d){
   var acts=(d.activity||d.recent_trades||[]).filter(function(t){return isShownDesk(t.desk)});
   document.getElementById('feed').innerHTML=acts.length?acts.map(feedItem).join(''):'<li><div class="g"><div class="sy">No buys or sells yet</div></div></li>';
   renderedOnce=true;
+  refreshSheet();
 }
 function loadFailed(){
   if(D){ setUpd('UPDATED '+String(D.updated||'').toUpperCase()+' \u00B7 RECONNECTING',true); }
@@ -144,6 +167,120 @@ function load(){
     .catch(function(){ loadFailed(); })
     .then(function(){ inflight=false; });
 }
+
+// ---- tap a desk to see its full all-time trade history ----
+var sheetId=null, sheetSeq=0, sheetDoc=null, sheetScroll=0, sheetPushed=false;
+function startText(d){var s=startDate(d||{});var m=/Started <b>([^<]+)<\/b>/.exec(s);return m?m[1]:''}
+function fmtQty(q){if(typeof q!=='number')return '';var a=Math.abs(q);return q.toLocaleString('en-US',{maximumFractionDigits:a>=1000?0:(a>=1?4:8)})}
+function fmtPx(p){if(typeof p!=='number')return '';var a=Math.abs(p);if(a>=1)return '
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+window.addEventListener('online',load);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script></body></html>
++p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});if(a>=0.01)return '
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+window.addEventListener('online',load);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script></body></html>
++p.toFixed(4);return '
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+window.addEventListener('online',load);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script></body></html>
++p.toPrecision(4)}
+function tradeRow(t){
+  var sell=t.side==='SELL';
+  var det=[];
+  if(typeof t.qty==='number')det.push(fmtQty(t.qty)+(sell?' sold':' bought'));
+  if(typeof t.price==='number')det.push('@ '+fmtPx(t.price));
+  if(typeof t.usd==='number')det.push((sell?'proceeds ':'cost ')+money(t.usd));
+  var tm=String(t.time||'').replace(/ ET$/,'').replace(/, (\d{4}) /,', ');
+  var parts=tm.split(', ');var day=parts.length>2?parts[0]+', '+parts[1]:parts[0];var hr=parts[parts.length-1];
+  var right=sell&&typeof t.pnl_usd==='number'?'<span class="res '+cls(t.pnl_usd)+'">'+money(t.pnl_usd,true)+(typeof t.pnl_pct==='number'?' <span style="font-size:.85em">('+pct(t.pnl_pct,true)+')</span>':'')+'</span>'
+    :(typeof t.usd==='number'?'<span class="res in">'+money(t.usd)+'</span>':'');
+  return '<li><div class="r1"><span class="chip px '+(sell?'s':'b')+'">'+(sell?'SELL':'BUY')+'</span><div class="g"><div class="sy">'+esc(t.symbol)+'</div></div>'+right+'</div>'
+    +'<div class="r2">'+esc(det.join(' \u00B7 '))+'</div>'
+    +'<div class="r3">'+esc(day)+' \u00B7 '+esc(hr)+' ET'+(t.reason?' \u00B7 '+esc(sell?why({reason:t.reason}):t.reason):'')+'</div></li>';
+}
+function sheetHeader(id,doc){
+  var d=desk(id)||{}, name=(d.name||(doc&&doc.name)||id);
+  var eq=typeof d.equity==='number'?d.equity:(doc&&doc.equity), pnl=typeof d.pnl==='number'?d.pnl:(doc&&doc.pnl);
+  var w=typeof d.wins==='number'?d.wins:(doc&&doc.wins), l=typeof d.losses==='number'?d.losses:(doc&&doc.losses);
+  var st=startText(d)||(doc&&doc.started_at?startText({reset_at:doc.started_at}):'');
+  var tot=doc?doc.total_trades:null, buys=doc?doc.buys:null, sells=doc?doc.sells:null;
+  document.getElementById('sheetTitle').textContent=name;
+  return '<section class="card"><div class="hd"><div class="av">\uD83E\uDD16</div><div class="who"><small>TRADE HISTORY \u00B7 ALL TIME</small><b class="px">'+esc(name)+'</b></div></div>'
+    +'<div class="big px '+cls(num(pnl))+'">'+money(num(pnl),true)+'</div>'
+    +'<div class="sec">equity <b>'+money(num(eq))+'</b> \u00B7 started from '+money(num(d.start)||500)+'</div>'
+    +(st?'<div class="sec">Started <b>'+esc(st)+'</b></div>':'')
+    +'<div class="sgrid"><div class="box w"><small>WINS</small><b class="px">'+num(w)+'</b></div><div class="box l"><small>LOSSES</small><b class="px">'+num(l)+'</b></div>'
+    +'<div class="box st"><small>TOTAL TRADES</small><b class="px">'+(tot==null?'\u2026':tot)+'</b></div></div>'
+    +(doc?'<div class="sec" style="margin-top:8px">'+num(buys)+' buys \u00B7 '+num(sells)+' sells'+(sells?' \u00B7 realized <b>'+money(num(doc.realized_pnl),true)+'</b>':'')+'</div>':'')
+    +'</section>';
+}
+function paintSheet(id,doc,err){
+  if(sheetId!==id) return;
+  var body=document.getElementById('sheetBody');
+  var top=document.getElementById('sheet').scrollTop;
+  var html=sheetHeader(id,doc);
+  if(doc){
+    var ts=(doc.trades||[]).slice().sort(function(a,b){return num(b.ts)-num(a.ts)});
+    html+='<h2 class="px">All trades ('+ts.length+') \u00B7 newest first</h2>';
+    html+=ts.length?'<ul class="tl">'+ts.map(tradeRow).join('')+'</ul>':'<div class="msg px">No trades yet</div>';
+  } else if(err){
+    html+='<div class="msg px">Can\u2019t load trades right now. Retrying\u2026</div>';
+  } else {
+    html+='<div class="msg px">Loading trades\u2026</div>';
+  }
+  html+='<div class="note">PAPER MONEY ONLY \u00B7 NO REAL FUNDS</div>';
+  body.innerHTML=html;
+  document.getElementById('sheet').scrollTop=top;
+}
+function fetchSheet(id){
+  var seq=++sheetSeq;
+  fetch('trades/'+encodeURIComponent(id)+'.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(doc){ if(seq!==sheetSeq||sheetId!==id) return; if(!doc||!Array.isArray(doc.trades)) throw new Error('bad'); sheetDoc=doc; paintSheet(id,doc,false); })
+    .catch(function(){ if(seq!==sheetSeq||sheetId!==id) return; paintSheet(id,sheetDoc,!sheetDoc); });
+}
+function openSheet(id,fromHash){
+  if(!id||!/^[A-Za-z0-9_\-]+$/.test(id)) return;
+  var sh=document.getElementById('sheet');
+  if(sheetId===id){ fetchSheet(id); return; }
+  if(!sheetId){
+    sheetScroll=window.scrollY||window.pageYOffset||0;
+    document.body.style.top=(-sheetScroll)+'px';
+    document.body.classList.add('sheetopen');
+  }
+  sheetId=id; sheetDoc=null;
+  sh.hidden=false; sh.classList.add('on'); sh.scrollTop=0;
+  paintSheet(id,null,false); fetchSheet(id);
+  if(!fromHash && !(history.state&&history.state.jarvisSheet)){ try{ history.pushState({jarvisSheet:id},'','#trades-'+id); sheetPushed=true; }catch(e){} }
+}
+function hideSheet(){
+  if(!sheetId) return;
+  sheetId=null; sheetDoc=null; sheetSeq++;
+  var sh=document.getElementById('sheet');
+  sh.classList.remove('on'); sh.hidden=true;
+  document.body.classList.remove('sheetopen'); document.body.style.top='';
+  window.scrollTo(0,sheetScroll);
+}
+function closeSheet(){
+  if(!sheetId) return;
+  if(sheetPushed && history.state && history.state.jarvisSheet){ sheetPushed=false; history.back(); return; }
+  hideSheet();
+}
+function refreshSheet(){ if(sheetId){ paintSheet(sheetId,sheetDoc,false); fetchSheet(sheetId); } }
+(function(){
+  var bots=document.getElementById('bots');
+  bots.addEventListener('click',function(e){ var c=e.target.closest?e.target.closest('.card[data-desk]'):null; if(c) openSheet(c.getAttribute('data-desk')); });
+  bots.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var c=e.target.closest?e.target.closest('.card[data-desk]'):null; if(c){ e.preventDefault(); openSheet(c.getAttribute('data-desk')); } });
+  document.getElementById('sheetClose').addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&sheetId) closeSheet(); });
+  window.addEventListener('popstate',function(){ sheetPushed=false; if(sheetId) hideSheet(); });
+  var m=/^#trades-([A-Za-z0-9_\-]+)$/.exec(location.hash||'');
+  if(m){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+})();
+
 load(); setInterval(load,60000);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 window.addEventListener('online',load);
